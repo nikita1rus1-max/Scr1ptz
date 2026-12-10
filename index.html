@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Scripts Hub</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    input { padding: 10px 15px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: white; width: 280px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .card { background: #1e293b; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #334155; }
+    .card img { width: 100%; height: 150px; object-fit: cover; background: #020617; }
+    .card-body { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+    .game { font-size: 12px; color: #94a3b8; margin-bottom: 5px; }
+    .title { font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+    .tags { display: flex; gap: 6px; margin-bottom: 15px; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #334155; }
+    .tag.keyless { background: #065f46; color: #6ee7b7; }
+    button { margin-top: auto; padding: 10px; border: none; border-radius: 8px; background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
+    button:hover { background: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Roblox Scripts</h1>
+      <input type="text" id="search" placeholder="Поиск по названию или игре...">
+    </header>
+    <div class="grid" id="grid">Загрузка скриптов...</div>
+  </div>
+
+  <script>
+    let allScripts = [];
+
+    async function loadScripts() {
+      const res = await fetch('scripts.json?t=' + Date.now());
+      allScripts = await res.json();
+      render(allScripts);
+    }
+
+    function render(list) {
+      const grid = document.getElementById('grid');
+      if (!list.length) {
+        grid.innerHTML = 'Скриптов пока нет. Запусти Action на GitHub.';
+        return;
+      }
+      grid.innerHTML = list.map((s, idx) => `
+        <div class="card">
+          <img src="${s.image || 'https://placehold.co'}" alt="">
+          <div class="card-body">
+            <div class="game">${s.game}</div>
+            <div class="title">${s.title}</div>
+            <div class="tags">
+              <span class="tag ${s.key ? '' : 'keyless'}">${s.key ? 'С ключом' : 'Без ключа'}</span>
+              ${s.universal ? '<span class="tag">Universal</span>' : ''}
+            </div>
+            <button onclick="copyCode(${idx}, this)">Скопировать скрипт</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyCode(idx, btn) {
+      const text = document.getElementById('search').value.toLowerCase();
+      const filtered = allScripts.filter(s => s.title.toLowerCase().includes(text) || s.game.toLowerCase().includes(text));
+      navigator.clipboard.writeText(filtered[idx].code);
+      btn.textContent = 'Скопировано!';
+      setTimeout(() => btn.textContent = 'Скопировать скрипт', 1500);
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      render(allScripts.filter(s => s.title.toLowerCase().includes(q) || s.game.toLowerCase().includes(q)));
+    });
+
+    loadScripts();
+  </script>
+</body>
+</html>
